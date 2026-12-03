@@ -1,0 +1,7 @@
+# Generated keys and certificates: never commit private keys.
+out/
+*.key
+*.csr
+*.srl
+__pycache__/
+.venv/

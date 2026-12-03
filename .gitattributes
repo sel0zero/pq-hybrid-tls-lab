@@ -1,0 +1,2 @@
+# Keep Linux line endings so scripts run in WSL/Linux.
+* text=auto eol=lf
