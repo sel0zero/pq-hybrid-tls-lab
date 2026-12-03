@@ -20,17 +20,59 @@ post-quantum one, so the connection stays safe as long as **either** of them hol
 ## Quick start
 
 ```bash
-scripts/make-pki.sh mldsa   # post-quantum CA + server certificate
-scripts/make-pki.sh ecdsa   # classic CA + server certificate, for comparison
+scripts/make-pki.sh mldsa          # post-quantum CA + server certificate
+scripts/make-pki.sh ecdsa          # classic CA + server certificate, for comparison
+
+scripts/server.sh mldsa hybrid     # terminal 1: TLS 1.3 server
+scripts/client.sh mldsa hybrid     # terminal 2: connect and show what was negotiated
+
+scripts/bench.sh                   # compare all setups, writes results/handshake.md
 ```
+
+A successful hybrid connection prints:
+
+```
+Signature type: mldsa65
+Verification: OK
+Negotiated TLS1.3 group: X25519MLKEM768
+```
+
+A client that offers only the hybrid group cannot talk to a server that knows only X25519
+(`SSL alert number 40`, handshake failure). Real clients offer both, so they fall back.
+
+## Results
+
+Measured on Kali Linux (WSL2), OpenSSL 3.6.3, 20 handshakes per case, localhost.
+Full table: [`results/handshake.md`](results/handshake.md).
+
+| Certificate | Key exchange | Client → server | Server → client | Mean handshake |
+| --- | --- | ---: | ---: | ---: |
+| ECDSA P-256 | X25519 | 322 B | 832 B | 6.5 ms |
+| ECDSA P-256 | X25519MLKEM768 | 1,500 B | 1,921 B | 6.7 ms |
+| ML-DSA-65 | X25519MLKEM768 | 1,500 B | 10,284 B | 7.8 ms |
+
+What the numbers show:
+
+- **Hybrid key exchange is cheap.** It adds 1,178 B one way and 1,089 B the other — the
+  ML-KEM-768 public key (1,184 B) and ciphertext (1,088 B) — and about 0.2 ms.
+- **Post-quantum certificates are the expensive part.** ML-DSA-65 adds about 8.4 KB to
+  what the server sends: a larger certificate (public key 1,952 B, signature 3,309 B) plus
+  a 3,309 B handshake signature. With an intermediate CA in the chain, the server's first
+  flight would pass the ~14.6 KB that TCP sends in its first round trip (initial window of
+  10 segments), adding a round trip on real networks.
+- This matches how the industry is moving: hybrid key exchange first, because recorded
+  traffic is at risk today; post-quantum certificates later, because they cost more and
+  forging a signature needs a quantum computer at connection time.
+
+Times include starting a new `openssl` process per handshake, so compare them with each
+other rather than reading them as absolute latency.
 
 ## Roadmap
 
 - [x] ML-DSA-65 root CA and server certificate
-- [ ] TLS 1.3 server and client with X25519MLKEM768
-- [ ] Classic vs hybrid comparison: handshake size and time
+- [x] TLS 1.3 server and client with X25519MLKEM768
+- [x] Classic vs hybrid comparison: handshake size and time
 - [ ] Packet capture of the hybrid key share
-- [ ] Results table
 
 ## Layout
 
@@ -38,4 +80,7 @@ scripts/make-pki.sh ecdsa   # classic CA + server certificate, for comparison
 | --- | --- |
 | `config/openssl.cnf` | Certificate extensions for the CA and the server |
 | `scripts/make-pki.sh` | Builds the CA and server certificate |
+| `scripts/server.sh`, `scripts/client.sh` | TLS 1.3 test server and client |
+| `scripts/bench.sh` | Handshake size and time comparison |
+| `results/handshake.md` | Latest benchmark output |
 | `docs/NOTLAR.md` | My study notes (Turkish) |
