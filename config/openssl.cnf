@@ -1,0 +1,23 @@
+# OpenSSL config for the lab PKI. Used by scripts/make-pki.sh.
+
+[ req ]
+distinguished_name = req_dn
+prompt             = no
+
+[ req_dn ]
+# Empty on purpose: the subject comes from -subj in the script.
+
+# Root CA: may sign other certificates, nothing else.
+[ v3_ca ]
+basicConstraints     = critical, CA:TRUE, pathlen:0
+keyUsage             = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+# TLS server: may sign the handshake, may not act as a CA.
+[ v3_server ]
+basicConstraints       = critical, CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+subjectAltName         = DNS:localhost, IP:127.0.0.1
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid, issuer
