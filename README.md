@@ -3,8 +3,7 @@
 A small, reproducible lab for **post-quantum TLS 1.3**: an ML-DSA certificate chain and a
 hybrid X25519 + ML-KEM-768 key exchange, compared against a classic ECDSA / X25519 setup.
 
-> Status: work in progress. Built as a learning project while studying the move to
-> post-quantum cryptography.
+> Built as a learning project while studying the move to post-quantum cryptography.
 
 ## Why
 
@@ -67,12 +66,34 @@ What the numbers show:
 Times include starting a new `openssl` process per handshake, so compare them with each
 other rather than reading them as absolute latency.
 
+### On the wire
+
+A capture of one hybrid handshake is in
+[`results/hybrid-handshake.pcapng`](results/hybrid-handshake.pcapng) (open it in Wireshark).
+Reading the key shares out of it:
+
+```bash
+tshark -r results/hybrid-handshake.pcapng -Y "tls.handshake.type == 1 || tls.handshake.type == 2" \
+  -T fields -e tls.handshake.type -e tls.handshake.extensions_key_share_group \
+  -e tls.handshake.extensions_key_share_key_exchange_length
+```
+
+| Message | Group | Key share |
+| --- | --- | ---: |
+| ClientHello (1) | 4588 = 0x11EC, X25519MLKEM768 | 1,216 B |
+| ServerHello (2) | 4588 = 0x11EC, X25519MLKEM768 | 1,120 B |
+
+The client's share is an ML-KEM-768 public key (1,184 B) followed by an X25519 public key
+(32 B); the server answers with an ML-KEM-768 ciphertext (1,088 B) and its own X25519 key
+(32 B). Both shared secrets are combined, so an attacker has to break both algorithms.
+A classic X25519 share is 32 B in each direction.
+
 ## Roadmap
 
 - [x] ML-DSA-65 root CA and server certificate
 - [x] TLS 1.3 server and client with X25519MLKEM768
 - [x] Classic vs hybrid comparison: handshake size and time
-- [ ] Packet capture of the hybrid key share
+- [x] Packet capture of the hybrid key share
 
 ## Layout
 
@@ -83,4 +104,5 @@ other rather than reading them as absolute latency.
 | `scripts/server.sh`, `scripts/client.sh` | TLS 1.3 test server and client |
 | `scripts/bench.sh` | Handshake size and time comparison |
 | `results/handshake.md` | Latest benchmark output |
+| `results/hybrid-handshake.pcapng` | Packet capture of one hybrid handshake |
 | `docs/NOTLAR.md` | My study notes (Turkish) |
