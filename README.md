@@ -1,5 +1,7 @@
 # pq-hybrid-tls-lab
 
+**English** · [Türkçe](README.tr.md)
+
 A small, reproducible lab for **post-quantum TLS 1.3**: an ML-DSA certificate chain and a
 hybrid X25519 + ML-KEM-768 key exchange, compared against a classic ECDSA / X25519 setup.
 
