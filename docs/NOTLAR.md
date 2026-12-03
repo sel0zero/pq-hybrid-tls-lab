@@ -1,30 +1,3 @@
-# Çalışma notlarım
-
-Her oturumdan sonra öğrendiklerimi kendi cümlelerimle yazıyorum.
-
-## Oturum 1 — TLS ne işi yarar,kuantum neyi kırar,neden hibrit?
-
-
-- İnternetteki verinin yolculuğu.
-  Bir siteye girdiğimizde gönderdiğimiz veri doğrudan siteye gitmez onlarca cihazın elinden geçen küçük paketlere bölünür
-  Bu cihazların her biri, lprunmayan veriyi okuyabilir veya değiştirebilir.
-  Örnek;
-Evden example.com sitesine bağlandığmızda:
-  1- Bilgisayar --> Wifi üzerinden modeme.
-  2- Modem --> internet servis sağlayacısına
-  3- Servis sağlayacı --> Routera
-  4- Router --> Sitenin sunucusuna
-
-  Şifreleme olmasaydı bu yoldaki herkes paketlerin içeriğini okuyabilirdi.Şifresiz bir HTTP ile bir giriş formu yolladığımızda paketin
-  içeri şu şekilde gözükür.
-  POST /login HTTP/1.1
-  Host: example.com
-
-  kullanici=selim&sifre=Gizli123
-
-Securityde saldırganlardan gelen üç ayrı tehlike ayrı ayrı sınıflandırılır.TLS'in görevi üçüne birden bir çözüm sunmaktır ***
-
----
 
 ## Proje adım adım: laboratuvarı kurarken öğrendiklerim
 
@@ -110,15 +83,4 @@ Her adımın altındaki "Ön bilgi" kutusu, o adımı anlamak için bilmem gerek
 - Hibriti paketin içinde gördüm: iki algoritmanın payı yan yana gidiyor. Klasik X25519'da pay sadece 32 bayt.
 - Bu paylar şifresiz gittiği için "şimdi kaydet, sonra çöz" saldırganı tam olarak bunları kaydeder.
 
-### 6. Yol boyunca karşılaştığım hatalar
 
-| Hata | Sebep | Çözüm |
-| --- | --- | --- |
-| `Author identity unknown` | Git'e adımı ve e-postamı tanıtmamıştım | `git config --global user.name / user.email` |
-| `tshark: command not found` | Paket kurulu değildi | `sudo apt install tshark` |
-| `Unable to locate package gh` | Paket listesi eskiydi | `sudo apt update`, olmazsa GitHub'ın resmi deposu |
-| `gh` girişi tamamlanmadı | Tarayıcıda onaylamadan terminalde `Ctrl+C`'ye bastım, bekleyen giriş iptal oldu | Kodu girip onaylayana kadar terminali beklemede bırakmak |
-| `Connection refused` | Sunucu çalışmıyordu | Önce sunucuyu başlatmak |
-
-Windows klasöründe WSL ile çalışırken `core.fileMode false` gerekti; yoksa Git her dosyayı
-"çalıştırılabilir" diye değişmiş sanıyor.
